@@ -1,0 +1,60 @@
+name: Staging E2E (live, opt-in)
+
+# Live authenticated E2E against the deployed staging URL + a real Neon development
+# branch. This job needs SECRETS and a running staging deploy, so it is OPT-IN:
+# it only runs when the repository variable RUN_STAGING_E2E == 'true'.
+#
+# Required repository secrets (Settings → Secrets and variables → Actions):
+#   STAGING_DATABASE_URL          pooled vellum_runtime URL (dev branch)   [runtime role]
+#   STAGING_DATABASE_MIGRATION_URL direct owner URL (dev branch)           [cleanup only]
+#   STAGING_NEON_AUTH_BASE_URL    dev branch Auth URL
+#   STAGING_NEON_AUTH_COOKIE_SECRET app cookie secret (>=32 chars)
+#   STAGING_NEON_API_KEY          Neon API key (for test-data cleanup via neon CLI)
+# Optional variable: STAGING_URL (defaults to the known staging alias).
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * *" # nightly 03:00 UTC
+
+concurrency:
+  group: staging-e2e
+  cancel-in-progress: false
+
+jobs:
+  staging:
+    name: Live staging authenticated E2E
+    if: ${{ vars.RUN_STAGING_E2E == 'true' }}
+    runs-on: ubuntu-latest
+    env:
+      STAGING_URL: ${{ vars.STAGING_URL || 'https://staging--vellum-staging.netlify.app' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Authenticated + smoke + stress staging suite
+        env:
+          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+          NEON_AUTH_BASE_URL: ${{ secrets.STAGING_NEON_AUTH_BASE_URL }}
+          NEON_AUTH_COOKIE_SECRET: ${{ secrets.STAGING_NEON_AUTH_COOKIE_SECRET }}
+        run: pnpm test:staging
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: staging-playwright-report
+          path: playwright-report/
+          retention-days: 7
+      - name: Cleanup throwaway test data (always)
+        if: always()
+        env:
+          DATABASE_MIGRATION_URL: ${{ secrets.STAGING_DATABASE_MIGRATION_URL }}
+          NEON_API_KEY: ${{ secrets.STAGING_NEON_API_KEY }}
+        run: pnpm cleanup:staging-testdata

@@ -1,0 +1,24 @@
+# Netlify configuration for VELLUM (Next.js 16 on pnpm).
+#
+# Netlify auto-configures Next.js (App Router, SSR, Route Handlers, Middleware,
+# Server Actions) via the OpenNext adapter — no manual plugin pin needed and no
+# SPA catch-all (which would break SSR/API routes). Publish dir for Next.js is
+# `.next`. Runtime env vars are set in the Netlify UI/CLI (never here).
+[build]
+  # Build with webpack (not Turbopack): Next.js 16's Turbopack build emits a
+  # middleware chunk that references a `[turbopack]_runtime.js` helper which the
+  # Netlify OpenNext edge bundler cannot resolve. Webpack produces a standard,
+  # self-contained middleware bundle that deploys cleanly.
+  command = "pnpm exec next build --webpack"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NPM_FLAGS = "--version"
+  NEXT_TELEMETRY_DISABLED = "1"
+  # Force ws to use its pure-JS frame masking. The optional `bufferutil`
+  # native-addon fast-path does not survive Netlify/OpenNext bundling
+  # (webpack leaves `module.exports.mask` calling a `bufferutil` module that has
+  # no `mask`), which crash-looped the server function with
+  # `b.mask is not a function` on DB WebSocket sends (WS5-INC-02).
+  WS_NO_BUFFER_UTIL = "1"

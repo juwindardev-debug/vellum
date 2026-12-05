@@ -1,0 +1,254 @@
+@import "tailwindcss";
+/* React Flow base stylesheet (per official setup) — imported after Tailwind so
+   VELLUM tokens and our custom node styles can override the defaults. */
+@import "@xyflow/react/dist/style.css";
+
+/* ==========================================================================
+   VELLUM — Design Token Layer (authoritative)
+   G2.1 foundation. Everything visual should resolve to these tokens.
+   Visual direction: Institutional Quiet Luxury / Editorial Enterprise.
+   ========================================================================== */
+
+@theme {
+  /* ---- Brand & surfaces -------------------------------------------------- */
+  --color-canvas: #f4f3ee; /* warm ivory page background */
+  --color-surface: #fffefb; /* primary cards / surfaces */
+  --color-surface-soft: #f1f0e9; /* secondary surfaces */
+  --color-surface-sunken: #eae8df; /* inset areas (table heads, wells) */
+
+  /* ---- Text ------------------------------------------------------------- */
+  --color-ink: #1c2822; /* strongest headings */
+  --color-ink-2: #2c3a32; /* section titles */
+  --color-body: #46524b; /* body text */
+  --color-muted: #59645d; /* secondary text (AA on canvas) */
+  --color-faint: #656f68; /* tertiary captions (AA on canvas) */
+
+  /* ---- Borders ---------------------------------------------------------- */
+  --color-line: #e4e2d9;
+  --color-line-strong: #d5d2c6;
+
+  /* ---- Forest (brand / primary) ---------------------------------------- */
+  --color-forest: #1d342b;
+  --color-forest-hover: #29483b;
+  --color-forest-soft: #3d6653;
+  --color-forest-tint: #e7ede8;
+
+  /* ---- Semantic states -------------------------------------------------- */
+  --color-sage: #dce7dc; /* verified / positive */
+  --color-sage-ink: #375946;
+  --color-brass: #a88e67; /* restrained premium accent */
+  --color-brass-soft: #f1eadb;
+  --color-brass-ink: #77613d;
+  --color-info: #647d8b; /* informational */
+  --color-info-soft: #e6edef;
+  --color-info-ink: #47616d;
+  --color-danger: #a85e52; /* error / overdue */
+  --color-danger-soft: #f6e9e5;
+  --color-danger-ink: #8a463b;
+  --color-warning: #97702b; /* amber warning */
+  --color-warning-soft: #f4ead1;
+  --color-warning-ink: #76571f;
+
+  /* ---- Sidebar (deep forest shell) ------------------------------------- */
+  --color-sidebar: #1a2822;
+  --color-sidebar-panel: #22322b;
+  --color-sidebar-hover: #273a31;
+  --color-sidebar-active: #2f463b;
+  --color-sidebar-line: #324439;
+  --color-sidebar-fg: #c8d2cb;
+  --color-sidebar-fg-strong: #f2f4ee;
+  --color-sidebar-muted: #889a8d;
+  --color-sidebar-accent: #c8b189;
+
+  /* ---- Typography ------------------------------------------------------- */
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-display: var(--font-dm-serif), "Iowan Old Style", "Palatino Linotype",
+    Georgia, "Times New Roman", serif;
+
+  /* Named type scale (role-based). Pair with font-* utilities. */
+  --text-overline: 0.6875rem; /* 11px — metadata overlines */
+  --text-overline--line-height: 1rem;
+  --text-overline--letter-spacing: 0.14em;
+  --text-caption: 0.75rem; /* 12px — captions / meta */
+  --text-caption--line-height: 1.05rem;
+  --text-label: 0.8125rem; /* 13px — labels / nav */
+  --text-label--line-height: 1.15rem;
+  --text-ui: 0.875rem; /* 14px — interface text */
+  --text-ui--line-height: 1.35rem;
+  --text-lead: 0.9375rem; /* 15px — lead paragraphs */
+  --text-lead--line-height: 1.55rem;
+
+  /* ---- Radius scale ----------------------------------------------------- */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  /* ---- Elevation -------------------------------------------------------- */
+  --shadow-xs: 0 1px 2px rgba(28, 40, 34, 0.05);
+  --shadow-sm: 0 1px 2px rgba(28, 40, 34, 0.05), 0 1px 3px rgba(28, 40, 34, 0.04);
+  --shadow-md: 0 10px 26px rgba(28, 40, 34, 0.06);
+  --shadow-lg: 0 20px 48px rgba(28, 40, 34, 0.14);
+
+  /* ---- Motion ----------------------------------------------------------- */
+  --ease-standard: cubic-bezier(0.2, 0.6, 0.2, 1);
+  --ease-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-slow: 280ms;
+
+  /* ---- Layout ----------------------------------------------------------- */
+  --spacing-sidebar: 15.5rem; /* 248px */
+  --container-content: 97.5rem; /* 1560px */
+}
+
+/* Non-color semantic tokens that don't map to utilities. */
+:root {
+  color-scheme: light;
+
+  --focus-ring: #3d6653;
+  --focus-ring-offset: #fffefb;
+
+  /* z-index layer map for the app shell */
+  --z-content: 0;
+  --z-sticky: 20;
+  --z-topbar: 30;
+  --z-sidebar: 40;
+  --z-overlay: 60;
+  --z-drawer: 70;
+  --z-toast: 80;
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+
+@layer base {
+  * {
+    border-color: var(--color-line);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--color-canvas);
+    color: var(--color-body);
+    font-family: var(--font-sans);
+    font-size: var(--text-ui);
+    line-height: var(--text-ui--line-height);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "cv05" 1, "ss01" 1;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--color-forest) 18%, transparent);
+    color: var(--color-forest);
+  }
+
+  /* Visible, consistent keyboard focus everywhere. */
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: var(--radius-xs);
+  }
+
+  /* Tabular numerals for financial data by default on data cells. */
+  .nums {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+}
+
+/* ==========================================================================
+   Utilities (component-level helpers kept minimal & centralized)
+   ========================================================================== */
+
+@utility container-content {
+  width: 100%;
+  max-width: var(--container-content);
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 3.2vw, 2.5rem);
+}
+
+/* Eyebrow / overline label. Named `.eyebrow` to avoid clashing with Tailwind's
+   built-in text-decoration `overline` utility. */
+@utility eyebrow {
+  font-size: var(--text-overline);
+  line-height: var(--text-overline--line-height);
+  letter-spacing: var(--text-overline--letter-spacing);
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--color-faint);
+}
+
+/* Subtle, accessible scrollbars only where content scrolls. */
+.scroll-slim {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-strong) transparent;
+}
+.scroll-slim::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.scroll-slim::-webkit-scrollbar-thumb {
+  background-color: var(--color-line-strong);
+  border: 3px solid transparent;
+  background-clip: content-box;
+  border-radius: 9999px;
+}
+.scroll-slim::-webkit-scrollbar-thumb:hover {
+  background-color: #c3c0b3;
+}
+
+/* ==========================================================================
+   Shell motion (mobile drawer) — disabled under reduced-motion below
+   ========================================================================== */
+
+@keyframes vellum-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes vellum-drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes vellum-drawer-in-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* ==========================================================================
+   Reduced motion
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
